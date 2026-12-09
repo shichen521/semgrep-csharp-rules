@@ -1,0 +1,33 @@
+rules:
+- id: csharp-aspnet-request-validation-disabled
+  severity: WARNING
+  languages:
+  - C#
+  metadata:
+    cwe:
+    - 'CWE-20: Improper Input Validation'
+    owasp:
+    - A03:2021 - Injection
+    - A03:2025 - Injection
+    category: security
+    technology:
+    - asp.net
+    confidence: MEDIUM
+    references:
+    - https://learn.microsoft.com/en-us/dotnet/api/system.web.mvc.validateinputattribute
+    subcategory:
+    - vuln
+    likelihood: MEDIUM
+    impact: HIGH
+  message: >-
+    ASP.NET request validation is disabled, so unvalidated user input reaches the action. If the
+    input is rendered or used in queries without encoding, this enables cross-site scripting or
+    injection. Keep request validation enabled (the default) and validate/encode input explicitly.
+  patterns:
+  - pattern-either:
+    - patterns:
+      - pattern: ValidateInput($X)
+      - metavariable-regex:
+          metavariable: $X
+          regex: ^false$
+    - pattern: $P.ValidateRequest = false
