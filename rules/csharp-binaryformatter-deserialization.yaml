@@ -1,0 +1,24 @@
+rules:
+  - id: csharp-binaryformatter-deserialization
+    languages:
+      - csharp
+    message: >-
+      Unsafe .NET serializer constructed. BinaryFormatter/LosFormatter/
+      ObjectStateFormatter deserialize arbitrary types and are a common
+      deserialization RCE vector. Prefer System.Text.Json or DataContractSerializer
+      with known types.
+    severity: ERROR
+    metadata:
+      category: security
+      cwe:
+        - "CWE-502: Deserialization of Untrusted Data"
+      owasp:
+        - "A08:2021 - Software and Data Integrity Failures"
+      confidence: MEDIUM
+      references:
+        - https://learn.microsoft.com/en-us/dotnet/standard/serialization/binaryformatter-security-guide
+    patterns:
+      - pattern-either:
+          - pattern: new BinaryFormatter()
+          - pattern: new LosFormatter()
+          - pattern: new ObjectStateFormatter()
