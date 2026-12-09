@@ -1,0 +1,36 @@
+rules:
+- id: csharp-disabled-tls-certificate-validation
+  severity: WARNING
+  languages:
+  - C#
+  metadata:
+    cwe:
+    - 'CWE-295: Improper Certificate Validation'
+    owasp:
+    - A07:2021 - Identification and Authentication Failures
+    category: security
+    technology:
+    - .net
+    confidence: HIGH
+    references:
+    - https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclienthandler.servercertificatecustomvalidationcallback
+    - https://learn.microsoft.com/en-us/dotnet/api/system.net.servicepointmanager.servercertificatevalidationcallback
+    subcategory:
+    - vuln
+    likelihood: MEDIUM
+    impact: HIGH
+  message: >-
+    TLS certificate validation is disabled: the callback always returns true, so any certificate is
+    accepted, including an attacker's. HTTPS connections become vulnerable to man-in-the-middle
+    attacks. Remove the always-true callback, or compare the certificate against a pinned root.
+  patterns:
+  - pattern-either:
+    - pattern: $OBJ.ServerCertificateCustomValidationCallback = (..., $X) => true
+    - pattern: $OBJ.ServerCertificateCustomValidationCallback = (..., $X) => { return true; }
+    - pattern: $OBJ.ServerCertificateCustomValidationCallback = delegate { return true; }
+    - pattern: $OBJ.ServerCertificateValidationCallback = (..., $X) => true
+    - pattern: $OBJ.ServerCertificateValidationCallback = (..., $X) => { return true; }
+    - pattern: $OBJ.ServerCertificateValidationCallback += (..., $X) => true
+    - pattern: $OBJ.ServerCertificateValidationCallback = delegate { return true; }
+    - pattern: $OBJ.ServerCertificateValidationCallback = delegate (...) { return true; }
+  - focus-metavariable: $OBJ
