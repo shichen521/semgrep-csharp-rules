@@ -1,0 +1,25 @@
+rules:
+  - id: csharp-weak-hash-algorithm
+    languages:
+      - csharp
+    message: >-
+      MD5/SHA1 are collision-broken and must not be used for password hashing
+      or signatures. Use SHA-256+ for integrity, or a password hasher
+      (PBKDF2/bcrypt/Argon2) for credentials.
+    severity: WARNING
+    metadata:
+      category: security
+      cwe:
+        - "CWE-327: Use of a Broken or Risky Cryptographic Algorithm"
+        - "CWE-916: Use of Password Hash With Insufficient Computational Effort"
+      owasp:
+        - "A02:2021 - Cryptographic Failures"
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: MD5.Create()
+          - pattern: SHA1.Create()
+          - pattern: new MD5CryptoServiceProvider()
+          - pattern: new SHA1CryptoServiceProvider()
+          - pattern: new MD5Managed()
+          - pattern: new SHA1Managed()
