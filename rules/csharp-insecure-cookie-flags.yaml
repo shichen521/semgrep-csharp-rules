@@ -1,0 +1,21 @@
+rules:
+  - id: csharp-insecure-cookie-flags
+    languages:
+      - csharp
+    message: >-
+      Cookie security flag disabled. HttpOnly protects against XSS-driven
+      cookie theft; Secure prevents the cookie from being sent over plaintext
+      HTTP. Both should stay enabled for session cookies.
+    severity: WARNING
+    metadata:
+      category: security
+      cwe:
+        - "CWE-1004: Sensitive Cookie Without 'HttpOnly' Flag"
+        - "CWE-614: Sensitive Cookie in HTTPS Session Without 'Secure' Attribute"
+      owasp:
+        - "A05:2021 - Security Misconfiguration"
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: $COOKIE.HttpOnly = false;
+          - pattern: $COOKIE.Secure = false;
